@@ -1,0 +1,48 @@
+import numpy as np
+import pandas as pd
+from sklearn.model_selection import train_test_split
+from sklearn.impute import KNNImputer,SimpleImputer
+from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import accuracy_score
+
+df = pd.read_csv('train.csv')[['Age','Pclass','Fare','Survived']]
+
+print(df.head())
+
+# print the missing values in percent.
+print(df.isnull().mean() * 100)
+
+X = df.drop(columns=['Survived'])
+y = df['Survived']
+
+X_train,X_test,y_train,y_test = train_test_split(X,y,test_size=0.2,random_state=2)
+
+print(X_train.head())
+
+# Use KNN Inputer for missing values.
+knn = KNNImputer(n_neighbors=3,weights='distance')
+X_train_trf = knn.fit_transform(X_train)
+X_test_trf = knn.transform(X_test)
+
+# apply logistic regression
+lr = LogisticRegression()
+lr.fit(X_train_trf,y_train)
+
+y_pred = lr.predict(X_test_trf)
+score=accuracy_score(y_test,y_pred)
+print(score)
+
+
+# Comparison with SimpleImputer --> mean
+si = SimpleImputer(strategy='most_frequent')
+X_train_trf2 = si.fit_transform(X_train)
+X_test_trf2 = si.transform(X_test)
+
+lr = LogisticRegression()
+
+lr.fit(X_train_trf2,y_train)
+
+y_pred2 = lr.predict(X_test_trf2)
+
+score=accuracy_score(y_test,y_pred2)
+print(score)
